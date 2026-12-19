@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خَرَائِطُ النَّمَاذِجِ اللُّغَوِيَّةِ الْعَرَبِيَّةِ</title>
+  <link rel="stylesheet" href="map-style.css">
+</head>
+<body class="maps-site">
+  <header class="site-bar">
+    <a href="index.html" class="site-brand">صُنَّاعُ الذَّكَاءِ الِاصْطِنَاعِيِّ</a>
+  </header>
+  <main class="maps-content">
+    <h1>خَرَائِطُ النَّمَاذِجِ اللُّغَوِيَّةِ الْعَرَبِيَّةِ</h1>
+    <div class="map-tabs" role="tablist" aria-label="الْخَرَائِطُ">
+      <a id="tab-research" role="tab" aria-controls="panel-research" aria-selected="true" href="#research">أَبْحَاثُ النَّمَاذِجِ</a>
+      <a id="tab-dialects" role="tab" aria-controls="panel-dialects" aria-selected="false" tabindex="-1" href="#dialects">تَقْيِيمُ اللَّهَجَاتِ</a>
+    </div>
+    <section id="panel-research" class="map-panel" role="tabpanel" aria-labelledby="tab-research">
+      <iframe src="arabic-lm-world-map.html?embed" title="خَرِيطَةُ أَبْحَاثِ النَّمَاذِجِ"></iframe>
+    </section>
+    <section id="panel-dialects" class="map-panel" role="tabpanel" aria-labelledby="tab-dialects" hidden>
+      <iframe src="arabic-benchmark-map.html?embed" title="خَرِيطَةُ تَقْيِيمِ اللَّهَجَاتِ"></iframe>
+    </section>
+    <noscript>
+      <a href="arabic-lm-world-map.html">أَبْحَاثُ النَّمَاذِجِ</a>
+      <a href="arabic-benchmark-map.html">تَقْيِيمُ اللَّهَجَاتِ</a>
+    </noscript>
+  </main>
+  <script>
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const frames = panels.map(panel => panel.querySelector('iframe'));
+
+    function selectTab(index, moveFocus = false) {
+      tabs.forEach((tab, position) => {
+        const selected = position === index;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[position].hidden = !selected;
+      });
+      if (moveFocus) tabs[index].focus();
+    }
+
+    function readHash() {
+      const selected = tabs.findIndex(tab => tab.hash === location.hash);
+      selectTab(Math.max(0, selected));
+    }
+
+    function activate(index, moveFocus = false) {
+      if (location.hash !== tabs[index].hash) history.pushState(null, '', tabs[index].hash);
+      selectTab(index, moveFocus);
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', event => {
+        event.preventDefault();
+        activate(index);
+      });
+      tab.addEventListener('keydown', event => {
+        const previous = (index + tabs.length - 1) % tabs.length;
+        const next = (index + 1) % tabs.length;
+        const target = {ArrowRight: previous, ArrowLeft: next, Home: 0, End: tabs.length - 1}[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        activate(target, true);
+      });
+    });
+
+    window.addEventListener('hashchange', readHash);
+    window.addEventListener('message', event => {
+      const frame = frames.find(item => item.contentWindow === event.source);
+      const height = event.data?.height;
+      if (frame && event.data?.type === 'arabic-map-height' &&
+          Number.isInteger(height) && height > 0 && height <= 30000) {
+        frame.style.height = height + 'px';
+      }
+    });
+    readHash();
+  </script>
+</body>
+</html>
