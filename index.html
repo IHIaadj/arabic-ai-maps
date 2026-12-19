@@ -9,18 +9,39 @@
 <body class="maps-site">
   <header class="site-bar">
     <a href="index.html" class="site-brand">صُنَّاعُ الذَّكَاءِ الِاصْطِنَاعِيِّ</a>
-  </header>
-  <main class="maps-content">
-    <h1>خَرَائِطُ النَّمَاذِجِ اللُّغَوِيَّةِ الْعَرَبِيَّةِ</h1>
+
     <div class="map-tabs" role="tablist" aria-label="الْخَرَائِطُ">
       <a id="tab-research" role="tab" aria-controls="panel-research" aria-selected="true" href="#research">أَبْحَاثُ النَّمَاذِجِ</a>
       <a id="tab-dialects" role="tab" aria-controls="panel-dialects" aria-selected="false" tabindex="-1" href="#dialects">تَقْيِيمُ اللَّهَجَاتِ</a>
+      <a id="tab-catalogue" role="tab" aria-controls="panel-catalogue" aria-selected="false" tabindex="-1" href="#catalogue">فِهْرِسُ الْأَعْمَالِ</a>
     </div>
+  </header>
+  <main class="maps-content">
     <section id="panel-research" class="map-panel" role="tabpanel" aria-labelledby="tab-research">
       <iframe src="arabic-lm-world-map.html?embed" title="خَرِيطَةُ أَبْحَاثِ النَّمَاذِجِ"></iframe>
     </section>
     <section id="panel-dialects" class="map-panel" role="tabpanel" aria-labelledby="tab-dialects" hidden>
       <iframe src="arabic-benchmark-map.html?embed" title="خَرِيطَةُ تَقْيِيمِ اللَّهَجَاتِ"></iframe>
+    </section>
+    <section id="panel-catalogue" role="tabpanel" aria-labelledby="tab-catalogue" hidden>
+      <h1>فِهْرِسُ الْأَعْمَالِ</h1>
+      <div class="catalogue-layout">
+        <aside class="catalogue-filters" aria-labelledby="filter-heading">
+          <h2 id="filter-heading">تَصْفِيَةُ الْأَعْمَالِ</h2>
+          <label>الْبَلَدُ أَوِ الْإِقْلِيمُ<select id="work-country"></select></label>
+          <label>السَّنَةُ<select id="work-year"></select></label>
+          <label>بِنْيَةُ النَّمُوذَجِ أَوْ نَوْعُ الدِّرَاسَةِ<select id="work-type"></select></label>
+          <button type="button" id="clear-filters">مَسْحُ التَّصْفِيَةِ</button>
+        </aside>
+        <div class="catalogue-results">
+          <div class="catalogue-toolbar">
+            <input type="search" id="work-search" aria-label="الْبَحْثُ فِي الْأَعْمَالِ" placeholder="ابْحَثْ بِالِاسْمِ أَوِ الْمُؤَسَّسَةِ">
+            <label>التَّرْتِيبُ<select id="work-sort"><option value="newest">الْأَحْدَثُ أَوَّلًا</option><option value="oldest">الْأَقْدَمُ أَوَّلًا</option><option value="name">اسْمُ الْعَمَلِ</option></select></label>
+          </div>
+          <p id="work-count" aria-live="polite"></p>
+          <ul id="work-results" class="work-list"></ul>
+        </div>
+      </div>
     </section>
     <noscript>
       <a href="arabic-lm-world-map.html">أَبْحَاثُ النَّمَاذِجِ</a>
@@ -30,7 +51,7 @@
   <script>
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-    const frames = panels.map(panel => panel.querySelector('iframe'));
+    const frames = panels.map(panel => panel.querySelector('iframe')).filter(Boolean);
 
     function selectTab(index, moveFocus = false) {
       tabs.forEach((tab, position) => {
@@ -78,5 +99,7 @@
     });
     readHash();
   </script>
+<script src="catalogue-data.js"></script>
+<script src="catalogue.js"></script>
 </body>
 </html>
